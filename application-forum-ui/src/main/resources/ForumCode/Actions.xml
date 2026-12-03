@@ -76,8 +76,11 @@
         #if ($entityDoc.hasAccessLevel('edit'))
           ## Make sure that the attachments are preserved on the new entityDoc when creating a new topic.
           #set ($fakeDocRef = $services.model.resolveDocument($request.fakeDocName))
-          #foreach ($file in $services.temporaryAttachments.listAllAttachments($fakeDocRef))
-            #set ($discard = $entityDoc.addAttachment($file.getFilename(), $file.getContentInputStream()))
+          #if ($fakeDocRef.name.startsWith('FakeDocument_')
+              &amp;&amp; $services.security.authorization.hasAccess('view', $xcontext.userReference, $fakeDocRef))
+            #foreach ($file in $services.temporaryAttachments.listTemporaryAttachments($fakeDocRef))
+              #set ($discard = $entityDoc.addAttachment($file.getFilename(), $file.getContentInputStream()))
+            #end
           #end
           ## Add the TopicClass object
           #set($discard = $entityDoc.updateObjectFromRequest('ForumCode.TopicClass'))
@@ -110,8 +113,11 @@
       #if ($entityDoc.hasAccessLevel('edit'))
         ## Make sure that the attachments are preserved on the new entityDoc when adding an answer.
         #set ($fakeDocRef = $services.model.resolveDocument($request.fakeDocName))
-        #foreach ($file in $services.temporaryAttachments.listAllAttachments($fakeDocRef))
-          #set ($discard = $entityDoc.addAttachment($file.getFilename(), $file.getContentInputStream()))
+        #if ($fakeDocRef.name.startsWith('FakeDocument_')
+            &amp;&amp; $services.security.authorization.hasAccess('view', $xcontext.userReference, $fakeDocRef))
+          #foreach ($file in $services.temporaryAttachments.listTemporaryAttachments($fakeDocRef))
+            #set ($discard = $entityDoc.addAttachment($file.getFilename(), $file.getContentInputStream()))
+          #end
         #end
         #set($discard = $entityDoc.setParent("${request.parent}"))
         #set($discard = $entityDoc.updateObjectFromRequest('ForumCode.AnswerClass'))
