@@ -48,7 +48,7 @@
     #set ($discard = $flagsToFix.add($flagDoc))
   #end
 #end
-#if ($request.confirm == 'true')
+#if ($request.confirm == 'true' &amp;&amp; $services.csrf.isTokenValid("$!request.form_token"))
   == Result ==
   #set ($logger = $services.logging.getLogger("com.xwiki.forum.${doc.fullName}"))
   #set ($discard = $logger.info('Migration started...'))
@@ -63,7 +63,8 @@
       #set ($discard = $flagObj.set('target', $parts[0]))
       #set ($discard = $flagObj.set('anchor', $anchor))
       #set ($discard = $flagDoc.save('Flag target updated.'))
-      [[$flagDoc&gt;&gt;$flagDoc.documentReference||queryString="viewer=history" target="_blank"]]
+      #set ($escapedRef = $services.rendering.escape($services.model.serialize($flagDoc.documentReference), 'xwiki/2.1'))
+      [[$services.rendering.escape($escapedRef, 'xwiki/2.1')&gt;&gt;$escapedRef||queryString="viewer=history" target="_blank"]]
     #end
   #else
     No flags were migrated.
@@ -82,13 +83,19 @@
       ## the $parts[0] should be always a valid doc full name, but the last part could have as many ":" as possible,
       ## so getting part[1] doesn't ensure the rest of the string.
       #set ($anchor = $target.replace("$parts[0]:", ''))
-      |[[$flagDoc&gt;&gt;$flagDoc.documentReference]]|$target|$parts[0]|$anchor|
+      #set ($escapedRef = $services.rendering.escape($services.model.serialize($flagDoc.documentReference), 'xwiki/2.1'))
+      |[[$services.rendering.escape($escapedRef, 'xwiki/2.1')&gt;&gt;$escapedRef]]|$services.rendering.escape($target, 'xwiki/2.1')|$services.rendering.escape($parts[0], 'xwiki/2.1')|$services.rendering.escape($anchor, 'xwiki/2.1')|
     #end
   #end
 #end
 
 #if ("$!request.confirm" != 'true')
-  {{html}}&lt;a href="$escapetool.xml($doc.getURL('view', 'confirm=true'))" class='button'&gt;Start&lt;/a&gt;{{/html}}
+  {{html}}
+  &lt;form method="post" action="$escapetool.xml($doc.getURL('view', 'confirm=true'))"&gt;
+    &lt;input type="hidden" name="form_token" value="$services.csrf.token" /&gt;
+    &lt;button class='btn btn-primary'&gt;Start&lt;/button&gt;
+  &lt;/form&gt;
+  {{/html}}
 #end
 {{/velocity}}</content>
 </xwikidoc>
