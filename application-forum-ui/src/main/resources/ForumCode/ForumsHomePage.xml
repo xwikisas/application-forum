@@ -36,9 +36,9 @@
   <minorEdit>false</minorEdit>
   <syntaxId>xwiki/2.1</syntaxId>
   <hidden>true</hidden>
-  <content>{{velocity}}
-#set ($forumsHomePage = $xwiki.getDocument('Forums.WebHome'))
-{{html clean="false"}}$!forumsHomePage.getRenderedContent($forumsHomePage.content, $doc.syntax.toIdString()){{/html}}
+  <content>{{include reference="Forums.WebHome"/}}
+
+{{velocity}}
 #set ($discard = $xwiki.ssfx.use('uicomponents/widgets/userpicker/userPicker.css'))
 {{html clean='false'}}
 &lt;div class="row"&gt;
