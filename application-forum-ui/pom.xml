@@ -67,12 +67,18 @@
       <version>${project.version}</version>
     </dependency>
     <dependency>
-      <groupId>org.xwiki.platform</groupId>
-      <artifactId>xwiki-platform-tour-ui</artifactId>
-      <version>${platform.version}</version>
+      <groupId>org.xwiki.contrib</groupId>
+      <artifactId>application-tour-ui</artifactId>
+      <version>${tour.version}</version>
       <type>xar</type>
       <scope>runtime</scope>
       <optional>true</optional>
+      <exclusions>
+        <exclusion>
+          <artifactId>xwiki-platform-security-script</artifactId>
+          <groupId>org.xwiki.platform</groupId>
+        </exclusion>
+      </exclusions>
     </dependency>
     <dependency>
       <groupId>org.xwiki.platform</groupId>
