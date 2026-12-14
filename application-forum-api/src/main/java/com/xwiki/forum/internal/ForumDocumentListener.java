@@ -40,6 +40,7 @@ import com.xpn.xwiki.XWikiContext;
 import com.xpn.xwiki.XWikiException;
 import com.xpn.xwiki.doc.XWikiDocument;
 import com.xpn.xwiki.objects.BaseObject;
+import com.xpn.xwiki.user.api.XWikiRightService;
 
 /**
  * Initialize forum.
@@ -64,6 +65,9 @@ public class ForumDocumentListener extends AbstractEventListener
 
     private static final LocalDocumentReference PREFS_CLASSREFERENCE =
         new LocalDocumentReference("XWiki", "XWikiPreferences");
+
+    private static final DocumentReference SUPERADMIN_REFERENCE =
+        new DocumentReference("xwiki", XWiki.SYSTEM_SPACE, XWikiRightService.SUPERADMIN_USER);
 
     @Inject
     private Logger logger;
@@ -98,8 +102,10 @@ public class ForumDocumentListener extends AbstractEventListener
             forumPrefsObj.setIntValue("showRightPanels", 1);
             forumPrefsObj.setStringValue("rightPanels", "ForumCode.MostActiveTopicsPanel");
             forumPrefsDoc.setHidden(true);
-            forumPrefsDoc.setAuthorReference(xcontext.getUserReference());
-            forumPrefsDoc.setCreatorReference(xcontext.getUserReference());
+            if (forumPrefsDoc.isNew()) {
+                forumPrefsDoc.setAuthorReference(SUPERADMIN_REFERENCE);
+                forumPrefsDoc.setCreatorReference(SUPERADMIN_REFERENCE);
+            }
             xwiki.saveDocument(forumPrefsDoc, "Display most active topics panel.", true, xcontext);
         } catch (XWikiException e) {
             logger.error("Forum Creation Exception: ", e);
