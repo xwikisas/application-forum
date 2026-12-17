@@ -63,9 +63,11 @@
       #if ($xcontext.action == 'view')
         #set ($anchor = $doc.getValue('anchor'))
         #if ("$!anchor" != '')
-          #set ($urlAnchor = "anchor='$anchor'")
+          #set ($urlAnchor = '||anchor=' + $services.rendering.escape($anchor, $xwiki.currentContentSyntaxId))
+        #else
+          #set ($urlAnchor = '')
         #end
-        : {{html clean="false"}}&lt;label&gt;{{/html}}[[{{translation key="conversations.flag.viewsource"/}}&gt;&gt;$services.rendering.escape($doc.getValue('target'), $xwiki.currentContentSyntaxId)||$services.rendering.escape($urlAnchor, $xwiki.currentContentSyntaxId)]]{{html clean="false"}}&lt;/label&gt;{{/html}}
+        : {{html clean="false"}}&lt;label&gt;{{/html}}[[{{translation key="conversations.flag.viewsource"/}}&gt;&gt;$services.rendering.escape($doc.getValue('target'), $xwiki.currentContentSyntaxId)$urlAnchor]]{{html clean="false"}}&lt;/label&gt;{{/html}}
       #else
         : $doc.display('target')
       #end
